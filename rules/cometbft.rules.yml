@@ -1,0 +1,34 @@
+groups:
+  - name: cometbft-validator
+    interval: 15s
+    rules:
+      - alert: VotingPowerDrop
+        expr: delta(cometbft_validator_voting_power[10m]) < 0
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "{{ $labels.instance }} lost voting power"
+      - alert: MissedBlocksBurst
+        expr: increase(cometbft_consensus_missed_blocks_total[5m]) > 10
+        for: 2m
+        labels: { severity: page }
+        annotations:
+          summary: "{{ $labels.instance }} missing blocks"
+      - alert: PeerCountLow
+        expr: cometbft_p2p_peers < 8
+        for: 10m
+        labels: { severity: digest }
+        annotations:
+          summary: "{{ $labels.instance }} peer count low"
+      - alert: BlockHeightStalled
+        expr: delta(cometbft_consensus_height[2m]) == 0
+        for: 3m
+        labels: { severity: page }
+        annotations:
+          summary: "{{ $labels.instance }} height not advancing"
+      - alert: SentryDown
+        expr: up{job="sentry"} == 0
+        for: 2m
+        labels: { severity: page }
+        annotations:
+          summary: "sentry {{ $labels.instance }} unreachable"
