@@ -21,3 +21,9 @@ channel unless the chain is in an active upgrade window.
 
 Relabel rules live in tendermint-watchlists `labels.yaml`. Targets are
 generated, never hand-edited.
+
+## Tuning notes
+
+`for: 2m` on missed blocks fired during every upgrade restart, so it is
+scoped to chains with `upgrade_window=false`. Clock drift pages before peer
+count because drift breaks consensus silently.
